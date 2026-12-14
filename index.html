@@ -29,6 +29,19 @@ input.auto{background:#fffbe6}
 #dchips .chip{background:#eef4ff}
 details{background:#fff;border-radius:8px;padding:8px;margin:8px 0;font-size:13px}
 details pre{white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto}
+.udi{border-top:3px solid #1a73e8;margin-top:22px;padding-top:6px}
+.udi h2{font-size:19px;margin:8px 0 4px}
+.udi .tip{font-size:14px;color:#555;margin:4px 0 8px}
+.udi-status{font-size:15px;margin:6px 0;color:#444}
+.udi-status.err{color:#b3261e}.udi-status.ok{color:#188038}.udi-status.warn{color:#a15c00}
+#udiPreview{max-width:100%;max-height:260px;border-radius:8px;display:none;margin:6px 0}
+.udi-warn{background:#fdecea;color:#b3261e;border-radius:8px;padding:8px;margin:8px 0;font-size:15px}
+.udi-img{display:block;margin:6px auto;max-width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#fff}
+.udi-img.dm{width:min(78vw,320px)}
+.udi-hri{font-size:15px;font-weight:600;word-break:break-all;margin:6px 0}
+.udi-msg{color:#b3261e;font-size:14px}
+.udi-save{padding:10px;font-size:15px}
+textarea.udi-paste{width:100%;box-sizing:border-box;min-height:64px;padding:10px;font-size:16px;border:1px solid #bbb;border-radius:8px}
 </style></head><body>
 <h1>拍照出条码（SKU / Batch / Expiry）</h1>
 <a href="picking/" style="display:block;text-align:center;padding:12px;margin:0 0 8px;background:#188038;color:#fff;border-radius:10px;font-size:17px;text-decoration:none">📋 拣货核对（picking list 对货）→</a>
@@ -129,4 +142,30 @@ function make(){$('exp').value=toDMY($('exp').value);
  out.scrollIntoView({behavior:'smooth'});
 }
 function clearAll(){order.forEach(k=>{$(k).value='';$(k).classList.remove('auto');delete touched[k];});$('chips').innerHTML='';$('dchips').innerHTML='';$('raw').textContent='';$('out').innerHTML='';$('preview').style.display='none';$('cam').value='';$('gal').value='';pick('sku');$('status').textContent='拍好后会自动读字并填好三格（v6.1）。';}
-</script></body></html>
+</script>
+<section class="udi" id="udiBox">
+<h2>UDI 条码（医疗器械唯一标识）</h2>
+<p class="tip">拍 UDI 标签上的方形码（GS1 DataMatrix）或长条码（GS1-128），自动读出 UDI-DI、批号、序列号、生产日期和有效期，再生成新的 UDI 条码。全部在手机里完成。</p>
+<input type="file" id="udiCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="udiGal" accept="image/*" hidden>
+<div style="display:flex;gap:8px"><button class="btn" onclick="udiCam.click()">📷 拍 UDI 标签</button><button class="btn" onclick="udiGal.click()">🖼️ 选 UDI 照片</button></div>
+<div id="udiStatus" class="udi-status">拍 UDI 标签，或选一张 UDI 照片。用上面的「拍照」拍 UDI 标签时，也会顺便识别。</div>
+<img id="udiPreview" alt="UDI 照片">
+<details><summary>读到的条码原文</summary><pre id="udiRaw"></pre></details>
+<label>粘贴 UDI 条码内容</label>
+<textarea id="udiPaste" class="udi-paste" placeholder="例如 (01)03414566480607(17)291104(10)2611014504(21)SN12345" autocapitalize="off" spellcheck="false"></textarea>
+<button class="btn gray" id="udiParseBtn">解析粘贴的内容</button>
+<div id="udiFields">
+<label>UDI-DI（GTIN，14 位）</label><input id="udiDi" inputmode="numeric" autocomplete="off">
+<div id="udiGtinWarn" class="udi-warn" hidden></div>
+<label>批号 LOT（10）</label><input id="udiLot" autocomplete="off" autocapitalize="characters">
+<label>序列号 SN（21）</label><input id="udiSn" autocomplete="off" autocapitalize="characters">
+<label>生产日期（11，DDMMYYYY）</label><input id="udiProd" inputmode="numeric" autocomplete="off">
+<label>有效期（17，DDMMYYYY）</label><input id="udiExp" inputmode="numeric" autocomplete="off">
+<button class="btn" id="udiMake">生成 UDI 条码</button>
+</div>
+<div id="udiOut"></div>
+<button class="btn gray" id="udiClear">清空 UDI</button>
+</section>
+<script src="udi.js?v=1"></script>
+</body></html>
